@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sunset odds</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friend texting you "go look outside", warm and quick
+   IDEA: an evening sky that a weather app paints from the forecast
+   PICTURE: horizon scene whose sky color, clouds and sun follow the score
+   COLOUR and TYPE: dusk violet ground, sunset orange and pink accent, Outfit
+   LAYOUT: score + sky first, factor bars, week strip, location search */
+:root{color-scheme:light dark;--bg:light-dark(#fff6ef,#140f22);--ink:light-dark(#24172f,#f6ece6);--mute:light-dark(#6d5a72,#b9a8bf);
+--card:light-dark(#ffffff,#1f1833);--line:light-dark(#efdcd2,#33284a);--acc:#ff6a3d;--pink:#e5487e;--bar:light-dark(#f6e6dd,#2b2241)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.01em}
+.loc{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.loc:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(16px,3vw,40px);align-items:center;margin-top:18px}
+.when{color:var(--mute);font-size:17px;margin:0}
+.score{font-size:clamp(76px,16vw,128px);font-weight:700;line-height:1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.score small{font-size:.28em;color:var(--mute);font-weight:400}
+.verdict{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 10px;font-weight:700;text-wrap:balance}
+.why{font-size:17px;margin:0;max-width:46ch}
+.tag{display:inline-block;margin-top:10px;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.fig{position:relative;min-height:300px;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px -24px #3a1f6e}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+h2{font-size:20px;margin:0 0 12px}
+.rows{display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 6.5em;gap:12px;align-items:center}
+.row b{font-weight:600}.row span:last-child{text-align:right;white-space:nowrap;color:var(--mute);font-size:15px}
+.track{height:12px;background:var(--bar);border-radius:99px;overflow:hidden}.track i{display:block;height:100%;border-radius:99px}
+.week{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.day{flex:none;scroll-snap-align:start;width:104px;min-height:44px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 10px;cursor:pointer;text-align:left}
+.day[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.day .d{font-weight:600}.day .t{font-size:13px;color:var(--mute);white-space:nowrap}.day .n{font-size:28px;font-weight:700;line-height:1.2}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.status{font-size:14px;color:var(--mute);margin:14px 0 0}
+.status button,.panel button{font:inherit;font-size:15px;color:#fff;background:var(--acc);border:0;border-radius:999px;padding:10px 16px;min-height:44px;margin-top:8px;cursor:pointer}
+.mform{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin-top:10px}.mform label{display:grid;gap:4px;font-size:14px;color:var(--mute)}.mform select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.mform input{flex:none;width:100%;box-sizing:border-box}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
+.panel[hidden]{display:none}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input{font:inherit;font-size:16px;flex:1 1 200px;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.results{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.results button{width:100%;text-align:left;background:var(--bar);color:var(--ink)}
+details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details p,details li{max-width:70ch}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}th,td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}td:first-child{font-weight:600;white-space:nowrap}
+details a{color:var(--acc)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
+@media(max-width:760px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.fig{min-height:220px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-weight:600}.row{grid-template-columns:6.6em minmax(0,1fr) 5.4em;gap:8px}}
+@media(prefers-reduced-motion:no-preference){.track i{transition:width .5s ease}}
+</style>
+</head>
+<body>
+<div class="band">
+  <header>
+    <h1>Sunset odds</h1>
+    <button class="loc" id="locBtn" type="button" aria-expanded="false">San Jose, CA</button>
+  </header>
+  <div class="panel" id="locPanel" hidden>
+    <form id="locForm"><input id="locQ" placeholder="City or ZIP code" autocomplete="off" aria-label="City or ZIP code"><button type="submit">Search</button><button type="button" id="geoBtn">Use my location</button></form>
+    <ul class="results" id="locRes"></ul>
+  </div>
+  <section class="hero">
+    <div>
+      <p class="when" id="when">Tonight</p>
+      <p class="score" id="score">--<small> / 100</small></p>
+      <p class="verdict" id="verdict">Checking the sky</p>
+      <p class="why" id="why">Loading the forecast.</p>
+      <p class="why" id="best" style="color:var(--mute);margin-top:8px"></p>
+      <span class="tag" id="tag" hidden></span>
+    </div>
+    <div class="fig" role="img" aria-label="Drawing of the predicted evening sky"><svg id="sky"></svg></div>
+  </section>
+  <p class="status" id="status"></p>
+</div>
+<div class="band grid2">
+  <section><h2>What goes into the score</h2><div class="rows" id="rows"></div></section>
+  <section><h2>Next sunsets</h2><div class="week" id="week"></div></section>
+  <section id="manual"><h2>Score it yourself</h2>
+    <p class="why" style="margin:0">Want to try a what-if, or check another forecast? Type in sunset-hour numbers from any weather app.</p>
+    <form class="mform" id="mForm">
+      <label>Cloud cover %<input id="mCloud" type="number" min="0" max="100" inputmode="numeric" value="30"></label>
+      <label>Cloud type<select id="mHeight"><option value="">Not sure</option><option value="high">High and thin (wispy)</option><option value="mid">Middle (puffy rows)</option><option value="low">Low and gray</option><option value="fog">Fog or marine layer</option></select></label>
+      <label>Humidity %<input id="mHum" type="number" min="0" max="100" inputmode="numeric" placeholder="optional"></label>
+      <label>Rain chance %<input id="mRain" type="number" min="0" max="100" inputmode="numeric" value="0"></label>
+      <label>Visibility (miles)<input id="mVis" type="number" min="0" max="50" inputmode="decimal" placeholder="optional"></label>
+    </form>
+    <p class="why" id="mOut" aria-live="polite" style="margin-top:12px"></p>
+  </section>
+</div>
+<div class="band">
+  <details>
+    <summary>Every factor, and what the research says</summary>
+    <p>No published sunset forecast is close to perfect. A Stanford study scored the best simple models at about 0.7 on a scale where 0.5 is a coin flip and 1.0 is perfect, and the commercial forecast SunsetWx scored 0.67 on the same data. The factors below are what the research agrees on, roughly in order of how much they matter.</p>
+    <table class="stack"><thead><tr><th>Factor</th><th>What it does</th><th>In this app</th></tr></thead><tbody>
+      <tr><td>Cloud amount</td><td>Clouds are the screen the color shows up on. Research puts the sweet spot at 30 to 70% cover, but in our photo test the type of cloud mattered more than the amount.</td><td>Yes, together with cloud height</td></tr>
+      <tr><td>Cloud height</td><td>High clouds (cirrus, altocumulus) get unfiltered sunlight and stay lit up to about 40 minutes after sunset. Low clouds rarely light up and usually block. Our photo test agreed strongly: low clouds were the worst sign, and middle and high clouds the best, even near full cover.</td><td>Yes, the biggest factor now (hourly only)</td></tr>
+      <tr><td>Clear horizon to the west</td><td>Clouds overhead only light up if sunlight can reach them. A cloud bank 80 to 270 miles west, where the sun's rays pass through, can kill the show even when your own sky looks perfect.</td><td>Not yet: needs cloud data along the sunset direction</td></tr>
+      <tr><td>Humidity</td><td>The single strongest predictor in the Stanford study. Moist air swells haze particles and washes the colors out.</td><td>Yes, confirmed by our photo test (hourly only)</td></tr>
+      <tr><td>Clean air</td><td>NOAA's sunset paper calls clean air the main ingredient. Rain or a cold front the day before scrubs out haze. In our photo test, rain the day before didn't help, likely because the storm was often still around.</td><td>Through visibility only; the rain bonus was removed</td></tr>
+      <tr><td>Haze, dust, smoke</td><td>Low-level particles mute colors to pale yellow and pink and dim the light. Wildfire smoke usually subdues sunsets.</td><td>Yes, through visibility, confirmed by our photo test</td></tr>
+      <tr><td>Rain at sunset</td><td>Raindrops scatter all colors evenly, giving a dull brownish orange.</td><td>Yes, rain chance</td></tr>
+      <tr><td>Fog and marine layer</td><td>A low gray deck near the ground blocks the view entirely.</td><td>Yes, extra penalty for very low cloud</td></tr>
+      <tr><td>Wind</td><td>Calm evenings were linked to better sunsets, and strong wind stirs up dust.</td><td>No: not tested yet, so left out</td></tr>
+      <tr><td>Season</td><td>Late fall and winter air is cleaner over most of the US, while summer haze builds up.</td><td>No: our photo test only covered September to December</td></tr>
+      <tr><td>Cloud texture</td><td>Ripples, billows and streaks catch light at different angles and look better than a flat sheet.</td><td>No: forecasts don't include it</td></tr>
+      <tr><td>Volcanic particles</td><td>Fine particles high in the stratosphere make vivid afterglows for months after big eruptions.</td><td>No: rare</td></tr>
+      <tr><td>Twilight length</td><td>Farther from the equator, the sun sets at a shallower angle, so the colorful window lasts longer.</td><td>No: small effect in San Jose</td></tr>
+      <tr><td>Yesterday's sunset</td><td>Good sunsets come in streaks. A great one was followed by another 34% of the time, compared with 12% otherwise.</td><td>Not yet: needs your ratings</td></tr>
+      <tr><td>Your view</td><td>Hills or buildings to the west hide the low part of the sky.</td><td>No</td></tr>
+    </tbody></table>
+    <p><b>Tested against real photos.</b> We scored 493 real sunsets from six west-facing HPWREN fire cameras in Southern California (September to December 2026) and compared each score with how colorful the sky actually was. The first version of this formula was close to a coin flip (0.52). The current formula reached 0.70 on dates it wasn't fit on, and 0.64 on cameras it wasn't fit on, close to the Stanford study's best of 0.71.</p>
+    <p>Sources: <a href="https://www.spc.noaa.gov/publications/corfidi/sunset">The Colors of Sunset and Twilight</a> (NOAA Storm Prediction Center), <a href="https://cs.stanford.edu/~emmap1/sunset_paper.pdf">Detecting and Predicting Beautiful Sunsets</a> (Stanford), <a href="https://sunsethue.com/whitepaper">Sunsethue whitepaper</a>, <a href="https://patents.google.com/patent/US20170109634A1/en">SunsetWx patent</a>, <a href="https://acp.copernicus.org/articles/14/2987/2014/">Zerefos and others, 2014</a> (volcanic sunsets).</p>
+    <p>Every day is scored from the hourly forecast around sunset, with separate low, middle and high cloud layers, from <a href="https://open-meteo.com/">Open-Meteo</a> (free, no account). This is the same data source the photo test used. Weather data by Open-Meteo.com, CC BY 4.0.</p>
+  </details>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+for(const t of document.querySelectorAll('table.stack')){const hs=[...t.rows[0].cells].map(c=>c.textContent);for(const r of t.tBodies[0].rows)[...r.cells].forEach((c,i)=>c.dataset.l=hs[i]||'')}
+const R=Math.PI/180;
+function sunsetUTC(y,m,d,lat,lon){
+  const jd=Date.UTC(y,m-1,d,12)/864e5+2440587.5,n=Math.round(jd-2451545+0.0008),Js=n-lon/360;
+  const M=(357.5291+0.98560028*Js)%360,C=1.9148*Math.sin(M*R)+0.02*Math.sin(2*M*R)+0.0003*Math.sin(3*M*R);
+  const L=(M+C+180+102.9372)%360,Jt=2451545+Js+0.0053*Math.sin(M*R)-0.0069*Math.sin(2*L*R);
+  const dec=Math.asin(Math.sin(L*R)*Math.sin(23.44*R));
+  const cw=(Math.sin(-0.833*R)-Math.sin(lat*R)*Math.sin(dec))/(Math.cos(lat*R)*Math.cos(dec));
+  if(cw<-1||cw>1)return null;
+  return (Jt+Math.acos(cw)/R/360-2440587.5)*864e5;
+}
+// Fit on 493 real sunsets from HPWREN cameras (Sep to Dec 2026), checked on held-out dates and cameras.
+function rawScore(f){
+  const c=f.cloud;let s=50;
+  if(f.height==='mid'||f.height==='high')s+=.15*c;
+  else if(f.height==='low')s-=.3*c;
+  else if(c>=10)s-=.2*c; // cloud height unknown (daily forecast)
+  if(f.hum!=null)s-=.5*Math.max(0,f.hum-60);
+  if(f.vis!=null)s-=1.5*Math.max(0,15-Math.min(f.vis,15));
+  if(f.fog)s-=15;
+  s-=.15*f.precip;
+  return s;
+}
+function score(f){return Math.max(0,Math.min(100,Math.round((rawScore(f)-15)*1.6)))}
+function why(f){
+  const c=f.cloud;
+  if(f.precip>=40)return `Rain chance is ${Math.round(f.precip)}% around sunset, so the sky will probably stay gray.`;
+  if(f.fog)return 'A very low cloud deck, like fog or the marine layer, will likely hide the sunset.';
+  if(f.height==='low'&&c>=60)return 'Thick low clouds at sunset will likely block the color.';
+  if(f.hum!=null&&f.hum>=85&&c>=20&&c<=75)return `The clouds look right, but ${Math.round(f.hum)}% humidity will probably wash the colors out.`;
+  if(c>=85&&f.height==null)return 'Almost full cloud cover, so the light will have a hard time getting through.';
+  if(f.height==='low'&&c>=25)return 'Low clouds tend to block the light. In real sunset photos they were the biggest color killer.';
+  if((f.height==='high'||f.height==='mid')&&c>=30)return 'High and middle clouds catch the light after the sun drops. They were behind the most colorful sunsets in real photos.';
+  if(c<10)return 'Clear sky. Expect a clean orange glow at the horizon, but no lit-up clouds.';
+  if(f.hum!=null&&f.hum>=75)return `About ${Math.round(f.hum)}% humidity, which tends to wash the colors out.`;
+  if(c<30)return 'Mostly clear with a few clouds, so expect some color but not a big show.';
+  return 'Fairly cloudy. You might get color through gaps near the horizon.';
+}
+const verdict=s=>s>=75?'Worth stopping for':s>=60?'Pretty good':s>=40?'Decent':s>=20?'Probably dull':'Skip it';
+const col=s=>`hsl(${Math.round(220-(s/100)*205)} ${40+s*.45}% ${Math.round(60-s*.05)}%)`;
+const heightOf=ft=>ft==null||isNaN(ft)?null:ft>=20000?'high':ft>=6500?'mid':'low';
+const num=v=>{const n=parseFloat(String(v??'').replace(/[^\d.]/g,''));return isNaN(n)?null:n};
+function fmtTime(ms,off){const d=new Date(ms+off*6e4);let h=d.getUTCHours(),m=d.getUTCMinutes(),ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${ap}`}
+function localDate(ms,off){return new Date(ms+off*6e4).toISOString().slice(0,10)}
+function dayName(date,today,off){
+  if(date===today)return 'Tonight';
+  if(date===localDate(Date.parse(today+'T12:00:00Z')+864e5,0))return 'Tomorrow';
+  const d=new Date(date+'T12:00:00Z');return d.toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'})+' '+(d.getUTCMonth()+1)+'/'+d.getUTCDate();
+}
+function buildDays(loc,daily,hourly){
+  const now=Date.now(),today=localDate(now,loc.off),out=[];
+  for(let i=0;i<daily.length;i++){const d=daily[i],prev=daily[i-1];
+    const[y,m,dd]=d.date.split('-').map(Number),ss=sunsetUTC(y,m,dd,loc.lat,loc.lon);
+    if(ss==null||ss<now-15*6e4)continue;
+    const near=hourly.filter(h=>Math.abs(h.t-ss)<=90*6e4);
+    let f,src;
+    if(near.length){
+      let w=0;const a={cloud:0,precip:0,hum:0,vis:0,ceil:0,wind:0};
+      for(const h of near){const k=1/(1+Math.abs(h.t-ss)/36e5);w+=k;for(const p in a)a[p]+=(h[p]??0)*k}
+      for(const p in a)a[p]/=w;
+      f={cloud:a.cloud,precip:a.precip,hum:a.hum,vis:a.vis,wind:a.wind,height:a.cloud<10?null:heightOf(a.ceil),fog:a.cloud>=70&&a.ceil<1500};src='hourly';
+    }else{f={cloud:.6*d.dc+.4*d.nc,precip:Math.max(d.dp,d.np*.6),hum:null,vis:null,wind:null,height:null,fog:false};src='daily'}
+    f.month=m-1;
+    let s=score(f);if(src==='daily')s=Math.round(50+(s-50)*.85);
+    out.push({date:d.date,label:dayName(d.date,today,loc.off),ss,f,src,s});
+    if(out.length>=7)break;
+  }
+  return out;
+}
+function normDaily(p){return(p?.dailyForecast||[]).map(d=>({date:String(d.date).slice(0,10),dc:num(d.day?.extended?.cloudCoverValue)??0,nc:num(d.night?.extended?.cloudCoverValue)??0,dp:num(d.day?.precipValue)??0,np:num(d.night?.precipValue)??0}))}
+function normHourly(p){return(p?.hourlyForecast||[]).map(h=>({t:Number(h.epoch)*1000,cloud:num(h.extended?.cloudCoverValue)??0,ceil:num(h.extended?.ceiling),precip:num(h.precipValue)??0,hum:num(h.extended?.humidity),vis:num(h.extended?.visibilityValue),wind:num(h.extended?.windValue)}))}
+function offOf(p){const m=String(p?.dailyForecast?.[0]?.date||'').match(/([+-])(\d\d):(\d\d)$/);return m?(m[1]==='-'?-1:1)*(+m[2]*60+ +m[3]):-480}
+
+let state={loc:null,days:[],sel:0};
+function drawSky(){
+  const svg=$('sky'),W=svg.clientWidth||600,H=svg.clientHeight||300,d=state.days[state.sel];
+  const s=d?d.s:30,c=d?d.f.cloud:30,ht=d?d.f.height:null,t=s/100;
+  const mix=(a,b)=>{const pa=a.match(/\w\w/g).map(x=>parseInt(x,16)),pb=b.match(/\w\w/g).map(x=>parseInt(x,16));return '#'+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+  const top=mix('3d4763','2a1a5e'),mid=mix('8b93a3','f2557a'),hor=mix('c9c2b4','ffb347');
+  const hy=H*.74,n=Math.round(c/9),rows=[];
+  const yBand=ht==='high'?[.1,.3]:ht==='low'?[.48,.66]:[.25,.5];
+  const lit=mix('9aa0ab','ff8a6b'),shade=mix('6f7686','9b3f7a');
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<n;i++){
+    const x=rnd()*W,y=H*(yBand[0]+rnd()*(yBand[1]-yBand[0])),w=W*(ht==='high'?.22:.13)*(.6+rnd()),h=ht==='high'?6+rnd()*5:14+rnd()*16;
+    rows.push(`<g opacity="${(.55+rnd()*.4).toFixed(2)}"><ellipse cx="${x.toFixed(1)}" cy="${(y+h*.25).toFixed(1)}" rx="${w.toFixed(1)}" ry="${(h*.8).toFixed(1)}" fill="${shade}"/><ellipse cx="${x.toFixed(1)}" cy="${(y+h*.45).toFixed(1)}" rx="${(w*.85).toFixed(1)}" ry="${(h*.35).toFixed(1)}" fill="${lit}"/></g>`);
+  }
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset=".62" stop-color="${mid}"/><stop offset="1" stop-color="${hor}"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#fff1c9" stop-opacity="${.5+t*.4}"/><stop offset="1" stop-color="#fff1c9" stop-opacity="0"/></radialGradient></defs>
+<rect width="${W}" height="${H}" fill="url(#g)"/><circle cx="${W*.62}" cy="${hy}" r="${H*.45}" fill="url(#glow)"/>
+<circle cx="${W*.62}" cy="${hy}" r="${Math.max(18,H*.08)}" fill="#ffe2a1"/>${rows.join('')}
+<path d="M0 ${hy} C ${W*.2} ${hy-H*.07}, ${W*.35} ${hy-H*.02}, ${W*.5} ${hy-H*.05} S ${W*.85} ${hy-H*.1}, ${W} ${hy-H*.03} V ${H} H 0Z" fill="#2c1d3f"/>
+<path d="M0 ${hy+H*.08} C ${W*.25} ${hy+H*.02}, ${W*.55} ${hy+H*.12}, ${W} ${hy+H*.05} V ${H} H 0Z" fill="#1a1128"/>`;
+}
+const sky=new ResizeObserver(drawSky);sky.observe($('sky'));
+function render(){
+  const d=state.days[state.sel],off=state.loc.off;
+  $('locBtn').textContent=state.loc.name;
+  if(!d){$('verdict').textContent='No forecast yet';$('why').textContent='The forecast had no upcoming sunsets.';return}
+  $('when').textContent=`${d.label} · sun sets ${fmtTime(d.ss,off)}`;
+  $('score').innerHTML=`${d.s}<small> / 100</small>`;$('score').style.color=col(d.s);
+  $('verdict').textContent=verdict(d.s);$('why').textContent=why(d.f);
+  $('best').textContent=d.s<30?'':`Best color: ${fmtTime(d.ss-10*6e4,off)} to ${fmtTime(d.ss+(d.f.height==='high'?35:20)*6e4,off)}. Keep watching after the sun drops.`;
+  const tag=$('tag');tag.hidden=d.src!=='daily';tag.textContent='Rough estimate from the daily forecast';
+  const f=d.f,hName={high:'High',mid:'Middle',low:'Low'}[f.height]||'Unknown';
+  const rows=[['Cloud cover',f.cloud,`${Math.round(f.cloud)}%`,(f.height==='high'||f.height==='mid')&&f.cloud>=30?'var(--acc)':'#8b93a3'],
+    ['Cloud height',{high:100,mid:60,low:25}[f.height]??0,f.cloud<10?'No clouds':f.low!=null?`L${Math.round(f.low)} M${Math.round(f.mid)} H${Math.round(f.high)}`:hName,'var(--pink)'],
+    ['Rain chance',f.precip,`${Math.round(f.precip)}%`,'#5b7bd5'],
+    ['Humidity',f.hum??0,f.hum==null?'Not yet':`${Math.round(f.hum)}%`,'#7aa6a1'],
+    ['Visibility',f.vis==null?0:Math.min(100,f.vis*10),f.vis==null?'Not yet':`${Math.round(f.vis)} mi`,'#c79a3b'],
+    ['Wind',f.wind==null?0:Math.min(100,f.wind*3),f.wind==null?'Not yet':`${Math.round(f.wind)} mph`,'#9a86c9']];
+  $('rows').innerHTML=rows.map(([n,w,v,c])=>`<div class="row"><b>${n}</b><div class="track"><i style="width:${Math.max(0,Math.min(100,w)).toFixed(0)}%;background:${c}"></i></div><span>${esc(v)}</span></div>`).join('');
+  $('week').innerHTML=state.days.map((x,i)=>`<button class="day" type="button" data-i="${i}" aria-pressed="${i===state.sel}"><div class="d">${esc(x.label)}</div><div class="t">${fmtTime(x.ss,off)}</div><div class="n"><span class="dot" style="background:${col(x.s)}"></span>${x.s}</div></button>`).join('');
+  drawSky();
+}
+$('week').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;state.sel=+b.dataset.i;render()});
+$('week').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;state.sel=Math.max(0,Math.min(state.days.length-1,state.sel+(e.key==='ArrowRight'?1:-1)));render();$('week').children[state.sel]?.focus();$('week').children[state.sel]?.scrollIntoView({block:'nearest',inline:'nearest'})});
+function setStatus(text,btnLabel,onClick){const st=$('status');st.textContent=text;if(btnLabel){const b=document.createElement('button');b.type='button';b.textContent=btnLabel;b.onclick=onClick;st.append(document.createElement('br'),b)}}
+function manual(){
+  const v=id=>{const x=parseFloat($(id).value);return isNaN(x)?null:x},cl=v=>Math.max(0,Math.min(100,v));
+  const h=$('mHeight').value,c=cl(v('mCloud')??0);
+  const f={cloud:c,precip:cl(v('mRain')??0),hum:v('mHum')==null?null:cl(v('mHum')),vis:v('mVis'),height:h==='fog'?'low':(h||null),fog:h==='fog'};
+  const s=score(f);$('mOut').textContent='';const b=document.createElement('b');b.textContent=`${s} / 100, ${verdict(s)}. `;b.style.color=col(s);$('mOut').append(b,why(f));
+}
+$('mForm').addEventListener('input',manual);$('mForm').addEventListener('submit',e=>e.preventDefault());manual();
+
+const HOURLY='cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,relative_humidity_2m,visibility,precipitation_probability,wind_speed_10m';
+async function getJSON(url){const r=await fetch(url);if(!r.ok)throw new Error(`the weather service answered ${r.status}`);return r.json()}
+// Same steps as backtest.py features(), which the formula was fit on.
+function omDays(p){
+  const H=p.hourly,off=Math.round((p.utc_offset_seconds||0)/60),now=Date.now(),today=localDate(now,off),out=[];
+  const rows=H.time.map((t,i)=>({t:t*1000,cloud:H.cloud_cover[i],low:H.cloud_cover_low[i],mid:H.cloud_cover_mid[i],high:H.cloud_cover_high[i],hum:H.relative_humidity_2m[i],vis:H.visibility?.[i],precip:H.precipitation_probability?.[i],wind:H.wind_speed_10m[i]}));
+  for(const sec of p.daily.sunset){
+    const ss=sec*1000;if(ss<now-15*6e4)continue;
+    const near=rows.filter(r=>Math.abs(r.t-ss)<=90*6e4&&r.cloud!=null);if(!near.length)continue;
+    const avg=k=>{let n=0,w=0;for(const r of near){if(r[k]==null)continue;const k2=1/(1+Math.abs(r.t-ss)/36e5);n+=r[k]*k2;w+=k2}return w?n/w:null};
+    const cloud=avg('cloud'),low=avg('low')??0,mid=avg('mid')??0,high=avg('high')??0,hum=avg('hum'),vm=avg('vis'),vis=vm==null?null:vm/1609.34;
+    let height=null;
+    if(cloud>=10)height=low>=25?'low':mid>=25?'mid':high>=10?'high':(low>=Math.max(mid,high)?'low':mid>=high?'mid':'high');
+    const f={cloud,low,mid,high,height,hum,vis,precip:avg('precip')??0,wind:avg('wind'),fog:low>=70&&((vis!=null&&vis<1)||(hum??0)>=97)};
+    const date=localDate(ss,off);out.push({date,label:dayName(date,today,off),ss,f,src:'hourly',s:score(f)});
+    if(out.length>=7)break;
+  }
+  return{off,days:out};
+}
+const DEF={name:'San Jose, CA',lat:37.339,lon:-121.895};
+let saved=null;try{saved=JSON.parse(localStorage.getItem('sunsetLoc2')||'null')}catch(e){}
+async function load(loc){
+  state.loc={...loc,off:state.loc?.off??-480};$('locBtn').textContent=loc.name;
+  setStatus('Loading the forecast for '+loc.name+'.');
+  try{
+    const q=new URLSearchParams({latitude:loc.lat.toFixed(4),longitude:loc.lon.toFixed(4),hourly:HOURLY,daily:'sunset',timezone:'auto',timeformat:'unixtime',wind_speed_unit:'mph',forecast_days:'9'});
+    const p=await getJSON('https://api.open-meteo.com/v1/forecast?'+q),{off,days}=omDays(p);
+    state={loc:{...loc,off},days,sel:0};render();
+    setStatus(`Forecast from Open-Meteo, checked at ${fmtTime(Date.now(),off)}.`,'Refresh',()=>load(loc));
+  }catch(e){setStatus(`The forecast didn't load (${String(e.message||e).slice(0,120)}). Check your internet connection and try again.`,'Try again',()=>load(loc))}
+}
+$('locBtn').onclick=()=>{const p=$('locPanel'),open=p.hidden;p.hidden=!open;$('locBtn').setAttribute('aria-expanded',String(open));if(open)$('locQ').focus()};
+function pick(loc){try{localStorage.setItem('sunsetLoc2',JSON.stringify(loc))}catch(err){}$('locPanel').hidden=true;$('locBtn').setAttribute('aria-expanded','false');$('locRes').innerHTML='';load(loc)}
+let found=[];
+$('locForm').addEventListener('submit',async e=>{
+  e.preventDefault();const q=$('locQ').value.trim(),ul=$('locRes');if(!q)return;
+  ul.innerHTML='<li>Searching…</li>';
+  try{const p=await getJSON('https://geocoding-api.open-meteo.com/v1/search?'+new URLSearchParams({name:q.split(',')[0].trim(),count:'8',language:'en',format:'json'}));
+    found=(p.results||[]).map(r=>({name:[r.name,r.admin1,r.country_code==='US'?'':r.country].filter(Boolean).join(', '),lat:r.latitude,lon:r.longitude}));
+    ul.innerHTML=found.length?found.map((r,i)=>`<li><button type="button" data-i="${i}">${esc(r.name)}</button></li>`).join(''):'<li>No places found. Try just the city name.</li>';
+  }catch(err){ul.innerHTML='';const li=document.createElement('li');li.textContent=`Search didn't work (${err.message||err}).`;ul.append(li)}
+});
+$('locRes').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&found[b.dataset.i])pick(found[b.dataset.i])});
+$('geoBtn').onclick=()=>{const ul=$('locRes');if(!navigator.geolocation){ul.innerHTML='<li>This browser can\'t share your location.</li>';return}
+  ul.innerHTML='<li>Finding you…</li>';
+  navigator.geolocation.getCurrentPosition(p=>pick({name:'My location',lat:p.coords.latitude,lon:p.coords.longitude}),()=>{ul.innerHTML='<li>Couldn\'t get your location. Search for a city instead.</li>'},{timeout:10000,maximumAge:6e5})};
+load(saved&&isFinite(saved.lat)?saved:DEF);
+}
+</script>
+</body>
+</html>
